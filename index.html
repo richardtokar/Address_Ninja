@@ -560,6 +560,7 @@
       zones.forEach(z => z.classList.remove('active'));
       state.selectedForTap = false;
       state.answered = false;
+      state.missed = false;
       nextBtn.disabled = true;
       resetCardTransform();
       updateHeader();
@@ -588,11 +589,19 @@
 
       const current = state.questions[state.index];
       const correct = chosenType === current.type;
-      if (correct) state.score += 1;
+      if (correct && !state.missed) state.score += 1;
 
       const title = correct ? '✅ Correct!' : '❌ Try again!';
       showFeedback(title, `${explain(current.value, current.type)} (Your pick: ${chosenType})`, correct ? 'good' : 'bad');
       updateHeader();
+      if (!correct) {
+        // Wrong answer: stay on this item so the student can retry (no point on retry).
+        state.missed = true;
+        state.answered = false;
+        state.selectedForTap = false;
+        card.classList.remove('selected');
+        return;
+      }
       nextBtn.disabled = false;
 
       clearTimeout(state.autoAdvanceId);
